@@ -37,8 +37,38 @@ export default async function UIUXProjectPage({ params }: { params: Promise<{ sl
                     <BlurredStagger text={project.title} animateOnce />
                 </h1>
                 {project.liveLink && (
-                    <a href={project.liveLink} target="_blank" rel="noopener noreferrer" style={{ color: "#FF3B30", textDecoration: "none", fontWeight: 500, fontSize: "1.2rem", display: "inline-block", marginTop: "12px" }}>
-                        View Live Site ↗
+                    <a
+                        href={project.liveLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-title-link"
+                        style={{
+                            color: "var(--text-primary)",
+                            textDecoration: "none",
+                            fontWeight: 500,
+                            fontSize: "1.2rem",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "4px",
+                            marginTop: "12px",
+                        }}
+                    >
+                        <span>View Live Site</span>
+                        <svg
+                            className="project-title-arrow"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            style={{ display: "inline-block", flexShrink: 0 }}
+                        >
+                            <line x1="7" y1="17" x2="17" y2="7"></line>
+                            <polyline points="7 7 17 7 17 17"></polyline>
+                        </svg>
                     </a>
                 )}
             </div>

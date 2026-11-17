@@ -48,7 +48,7 @@ export default function ProjectPageTemplate({ title, subtitle, projects, childre
                                 style={{
                                     display: "inline-flex",
                                     alignItems: "center",
-                                    gap: "8px",
+                                    gap: "4px",
                                     margin: 0,
                                 }}
                             >
@@ -71,13 +71,37 @@ export default function ProjectPageTemplate({ title, subtitle, projects, childre
                             </h3>
                         );
 
+                        const imageContent = project.imageUrl && (
+                            <img src={project.imageUrl} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        );
+
                         return (
                             <div key={project.id} className="project-list-card">
-                                <div className="project-list-image-placeholder">
-                                    {project.imageUrl && (
-                                        <img src={project.imageUrl} alt={project.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                                    )}
-                                </div>
+                                {project.link ? (
+                                    isInternalLink ? (
+                                        <Link
+                                            href={project.link}
+                                            className="project-list-image-placeholder project-list-image-link"
+                                            aria-label={`Open ${project.title}`}
+                                        >
+                                            {imageContent}
+                                        </Link>
+                                    ) : (
+                                        <a
+                                            href={project.link}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="project-list-image-placeholder project-list-image-link"
+                                            aria-label={`Open ${project.title}`}
+                                        >
+                                            {imageContent}
+                                        </a>
+                                    )
+                                ) : (
+                                    <div className="project-list-image-placeholder">
+                                        {imageContent}
+                                    </div>
+                                )}
                                 <div className="project-list-info">
                                     <div className="project-list-header-row">
                                         {project.link ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
 import { BlurredStagger } from "./ui/blurred-stagger-text";
 import { client } from "../sanity/lib/client";
 import imageUrlBuilder from "@sanity/image-url";
@@ -124,26 +125,10 @@ export default function HighlightsSection({
                 gap: "16px",
               }}
             >
-              {highlights.map((project) => (
-                <div
-                  key={project._id}
-                  className="carousel-slide carousel-slide-double"
-                  style={{ flex: `0 0 calc((100cqw - 16px) / 2)` }}
-                >
-                  <a
-                    href={project.link || "#"}
-                    target={project.link ? "_blank" : undefined}
-                    rel={project.link ? "noopener noreferrer" : undefined}
-                    className="highlight-card-link"
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      textDecoration: "none",
-                      color: "inherit",
-                      cursor: project.link ? "pointer" : "default",
-                      width: "100%",
-                    }}
-                  >
+              {highlights.map((project) => {
+                const isInternal = project.link?.startsWith("/");
+                const cardContent = (
+                  <>
                     <div
                       className="project-card"
                       style={{
@@ -213,9 +198,67 @@ export default function HighlightsSection({
                         {project.title}
                       </p>
                     )}
-                  </a>
-                </div>
-              ))}
+                  </>
+                );
+
+                return (
+                  <div
+                    key={project._id}
+                    className="carousel-slide carousel-slide-double"
+                    style={{ flex: `0 0 calc((100cqw - 16px) / 2)` }}
+                  >
+                    {project.link ? (
+                      isInternal ? (
+                        <Link
+                          href={project.link}
+                          className="highlight-card-link"
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            textDecoration: "none",
+                            color: "inherit",
+                            cursor: "pointer",
+                            width: "100%",
+                          }}
+                        >
+                          {cardContent}
+                        </Link>
+                      ) : (
+                        <a
+                          href={project.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="highlight-card-link"
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            textDecoration: "none",
+                            color: "inherit",
+                            cursor: "pointer",
+                            width: "100%",
+                          }}
+                        >
+                          {cardContent}
+                        </a>
+                      )
+                    ) : (
+                      <div
+                        className="highlight-card-link"
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          textDecoration: "none",
+                          color: "inherit",
+                          cursor: "default",
+                          width: "100%",
+                        }}
+                      >
+                        {cardContent}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div style={{ padding: "40px", textAlign: "center", color: "var(--text-secondary)" }}>

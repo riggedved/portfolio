@@ -245,7 +245,7 @@ export default async function ArtPage() {
               strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ display: "inline-block", flexShrink: 0 }}
+              style={{ display: "inline-block", flexShrink: 0, marginLeft: "-4px" }}
             >
               <line x1="7" y1="17" x2="17" y2="7"></line>
               <polyline points="7 7 17 7 17 17"></polyline>
@@ -274,7 +274,7 @@ export default async function ArtPage() {
                   {photo.instagramPostUrl && (
                     <div className="art-photo-hover-badge">
                       <span>View on Instagram</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--capsule-bg)" strokeWidth="2.2">
                         <line x1="7" y1="17" x2="17" y2="7"></line>
                         <polyline points="7 7 17 7 17 17"></polyline>
                       </svg>

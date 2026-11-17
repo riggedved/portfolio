@@ -115,7 +115,7 @@ export default function SkillStackSection({
                                 style={{
                                   display: "inline-flex",
                                   alignItems: "center",
-                                  gap: "6px",
+                                  gap: "4px",
                                   color: "inherit",
                                   textDecoration: "none",
                                   cursor: "pointer",

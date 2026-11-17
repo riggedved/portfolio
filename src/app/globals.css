@@ -955,7 +955,7 @@ body:has(.gallery-intro-page) .bottom-vignette {
 }
 
 .handle-arrow-icon {
-  color: var(--text-secondary);
+  color: var(--capsule-bg);
   flex-shrink: 0;
   display: inline-block;
   transition: transform 0.2s ease, color 0.2s ease;
@@ -1136,6 +1136,26 @@ body:has(.gallery-intro-page) .bottom-vignette {
   border-radius: 12px;
   flex-shrink: 0;
   overflow: hidden;
+  display: block;
+  text-decoration: none;
+}
+
+.project-list-image-link {
+  cursor: pointer;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.project-list-image-link:hover {
+  opacity: 0.95;
+  transform: translateY(-2px);
+}
+
+.project-list-image-placeholder img {
+  transition: transform 0.35s ease;
+}
+
+.project-list-image-link:hover img {
+  transform: scale(1.025);
 }
 
 .project-list-info {
@@ -1169,7 +1189,7 @@ body:has(.gallery-intro-page) .bottom-vignette {
 }
 
 .project-title-arrow {
-  color: var(--text-secondary);
+  color: var(--capsule-bg);
   flex-shrink: 0;
   display: inline-block;
   transition: transform 0.2s ease, color 0.2s ease;
@@ -4711,7 +4731,7 @@ body:has(.gallery-intro--inside) .bottom-capsule {
 }
 
 .art-profile-handle-arrow {
-  color: var(--text-secondary);
+  color: var(--capsule-bg);
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
@@ -4829,6 +4849,11 @@ body:has(.gallery-intro--inside) .bottom-capsule {
   transform: translateY(4px);
   transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
+}
+
+.art-photo-hover-badge svg {
+  color: var(--capsule-bg);
+  stroke: var(--capsule-bg);
 }
 
 .art-photo-card:hover .art-photo-hover-badge {

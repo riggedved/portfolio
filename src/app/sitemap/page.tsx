@@ -232,7 +232,8 @@ export default async function SitemapPage() {
                 background: "#34C759",
               }}
             />
-            XML Sitemap for Crawlers (/sitemap.xml) ↗
+            XML Sitemap for Crawlers (/sitemap.xml){" "}
+            <span style={{ color: "var(--capsule-bg)" }}>↗</span>
           </a>
           <a
             href="/robots.txt"
@@ -252,7 +253,8 @@ export default async function SitemapPage() {
               transition: "all 0.2s ease",
             }}
           >
-            robots.txt ↗
+            robots.txt{" "}
+            <span style={{ color: "var(--capsule-bg)" }}>↗</span>
           </a>
         </div>
       </div>
@@ -345,9 +347,9 @@ export default async function SitemapPage() {
                       </span>
                       <span
                         style={{
-                          color: "var(--text-secondary)",
-                          fontSize: "0.8rem",
-                          opacity: 0.7,
+                          color: "var(--capsule-bg)",
+                          fontSize: "0.85rem",
+                          fontWeight: 600,
                         }}
                       >
                         {isExternal ? "↗" : "→"}

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { client } from "../../sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
@@ -14,12 +15,14 @@ type SiteSettingsData = {
 };
 
 export default async function ArtPage() {
-  const [settings, photos] = await Promise.all([
-    client.fetch<SiteSettingsData | null>(
+  // Only the (fast) Sanity settings are awaited here; the Instagram posts load
+  // inside <ArtFeed>, so the heading and profile show right away and the
+  // grid streams in behind a loading state.
+  const settings = await client
+    .fetch<SiteSettingsData | null>(
       `*[_type == "siteSettings"][0]{ instagram, instagramHandle, instagramProfileImage }`
-    ).catch(() => null),
-    getInstagramPosts(),
-  ]);
+    )
+    .catch(() => null);
 
   const rawHandle = settings?.instagramHandle?.trim() || "riggedved";
   const instagramHandle = rawHandle.replace(/^@/, "");
@@ -240,33 +243,51 @@ export default async function ArtPage() {
         </div>
       </div>
 
-      {/* Photos Grid */}
-      {photos.length > 0 ? (
-        <ArtPhotoGrid posts={photos} />
-      ) : (
-        <div className="art-empty-state">
-          <div className="art-empty-icon">
-            <svg
-              width="36"
-              height="36"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="var(--text-secondary)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <circle cx="8.5" cy="8.5" r="1.5" />
-              <polyline points="21 15 16 10 5 21" />
-            </svg>
-          </div>
-          <h3 className="art-empty-title">photos coming soon</h3>
-          <p className="art-empty-desc">
-            See them on <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> in the meantime.
-          </p>
-        </div>
-      )}
+      {/* Photos Grid: streamed in, with a loading state while Instagram responds */}
+      <Suspense fallback={<ArtFeedLoading />}>
+        <ArtFeed instagramUrl={instagramUrl} />
+      </Suspense>
+    </div>
+  );
+}
+
+/** The photo grid. Fetches the Instagram posts, so it renders inside <Suspense>. */
+async function ArtFeed({ instagramUrl }: { instagramUrl: string }) {
+  const photos = await getInstagramPosts();
+  return photos.length > 0 ? (
+    <ArtPhotoGrid posts={photos} />
+  ) : (
+    <div className="art-empty-state">
+      <div className="art-empty-icon">
+        <svg
+          width="36"
+          height="36"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="var(--text-secondary)"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21 15 16 10 5 21" />
+        </svg>
+      </div>
+      <h3 className="art-empty-title">photos coming soon</h3>
+      <p className="art-empty-desc">
+        See them on <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> in the meantime.
+      </p>
+    </div>
+  );
+}
+
+/** Shown while the Instagram posts are loading. */
+function ArtFeedLoading() {
+  return (
+    <div className="art-feed-loading" role="status" aria-live="polite">
+      <span className="art-feed-spinner" aria-hidden="true" />
+      <p>fetching photos from instagram…</p>
     </div>
   );
 }

@@ -1722,3 +1722,33 @@ nav {
     font-size: 1.05rem;
   }
 }
+
+/* Art page: loading state while the Instagram posts are fetched */
+.art-feed-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 72px 0 120px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+.art-feed-loading p {
+  margin: 0;
+}
+.art-feed-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var(--capsule-bg);
+  animation: art-feed-spin 0.8s linear infinite;
+}
+@keyframes art-feed-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-feed-spinner {
+    animation-duration: 2.4s;
+  }
+}

@@ -28,12 +28,18 @@ type RawMedia = {
   timestamp: string;
 };
 
+/** Reads an env var, ignoring stray spaces or quotes from copy-pasting. */
+function envValue(name: string) {
+  return process.env[name]?.trim().replace(/^["']|["']$/g, "") || undefined;
+}
+
 async function fetchInstagramPosts(limit: number): Promise<InstagramPost[]> {
-  const token = process.env.INSTAGRAM_ACCESS_TOKEN;
-  const userId = process.env.INSTAGRAM_USER_ID;
+  const token = envValue("INSTAGRAM_ACCESS_TOKEN");
+  const userId = envValue("INSTAGRAM_USER_ID");
   if (!token || !userId) {
-    console.warn("[instagram] INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_USER_ID is not set; no posts loaded.");
-    return [];
+    // Thrown (not returned as []) so the empty result isn't cached: once the
+    // env vars are added, the next request fetches the posts.
+    throw new Error("INSTAGRAM_ACCESS_TOKEN or INSTAGRAM_USER_ID is not set; no posts loaded.");
   }
 
   const params = new URLSearchParams({
@@ -66,7 +72,9 @@ async function fetchInstagramPosts(limit: number): Promise<InstagramPost[]> {
 }
 
 /** Re-fetch from Instagram at most once an hour (also keeps the signed CDN image URLs fresh). */
-const cachedFetch = unstable_cache(fetchInstagramPosts, ["instagram-posts"], {
+// The key's version suffix was bumped to drop an empty result cached before the
+// env vars existed (Vercel keeps this cache across deployments).
+const cachedFetch = unstable_cache(fetchInstagramPosts, ["instagram-posts-v2"], {
   revalidate: 3600,
   tags: ["instagram"],
 });

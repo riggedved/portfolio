@@ -47,9 +47,19 @@ export const siteSettingsType = defineType({
         }),
         defineField({
             name: 'resumePdf',
-            title: 'Resume PDF',
+            title: 'Tech Resume PDF',
             type: 'file',
-            description: 'Upload your resume PDF here. The navigation menu will automatically link to this file.',
+            description: 'Your tech resume. When someone clicks "resume" in the menu, they choose between this and the growth resume. If only one is uploaded, it opens directly.',
+            options: {
+                accept: 'application/pdf',
+            },
+            group: 'content',
+        }),
+        defineField({
+            name: 'growthResumePdf',
+            title: 'Growth Resume PDF',
+            type: 'file',
+            description: 'Your growth resume, offered alongside the tech resume.',
             options: {
                 accept: 'application/pdf',
             },

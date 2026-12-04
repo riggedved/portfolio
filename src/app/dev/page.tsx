@@ -26,8 +26,8 @@ export default async function DevPage() {
 
     return (
         <ProjectPageTemplate
-            title="dev projects"
-            subtitle="some things i have worked real hard on."
+            title="dev"
+            subtitle="things i built because i could."
             projects={devProjects}
         />
     );

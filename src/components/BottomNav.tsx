@@ -6,28 +6,20 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 
 const navItems = [
-    { name: "dev projects", path: "/dev" },
+    { name: "dev", path: "/dev" },
+    { name: "commercials", path: "/commercials" },
     { name: "films", path: "/film" },
     { name: "art", path: "/art" },
-    { name: "blogs", path: "/blogs" },
 ];
 
 export default function BottomNav() {
     const pathname = usePathname();
     const [hoveredPath, setHoveredPath] = useState<string | null>(null);
 
-    if (
-        pathname.startsWith("/art/music/") ||
-        pathname.startsWith("/art/gallery/") ||
-        pathname.startsWith("/art/book/")
-    ) {
-        return null;
-    }
-
     return (
         <nav className={`bottom-capsule ${pathname === "/" ? "animate-on-home" : ""}`} onMouseLeave={() => setHoveredPath(null)}>
             {navItems.map((item) => {
-                const isActive = item.path === pathname || (item.path === "/blogs" && pathname.startsWith("/blogs"));
+                const isActive = item.path === pathname;
                 const isHovered = hoveredPath === item.path;
 
                 const showIndicator = isHovered || (isActive && !hoveredPath);

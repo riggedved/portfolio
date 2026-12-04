@@ -8,92 +8,20 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Sitemap",
   description:
-    "Complete directory of all pages, projects, art galleries, music, and writing on Ved Saxena's portfolio.",
+    "Complete directory of all pages on Ved Saxena's portfolio: dev projects, films, commercials and art.",
 };
 
-interface SimpleItem {
-  title: string;
-  slug: string;
-  description?: string;
-}
-
 export default async function SitemapPage() {
-  let uiuxProjects: SimpleItem[] = [];
-  let artGalleries: SimpleItem[] = [];
-  let musicAlbums: SimpleItem[] = [];
-  let pdfBooks: SimpleItem[] = [];
-  let resumePdfUrl: string | null = null;
+  let resumes: { tech?: string; growth?: string } = {};
 
   try {
-    const [uiuxData, galleryData, musicData, bookData, settingsData] =
-      await Promise.all([
-        client.fetch<Array<{ title: string; slug: { current: string }; description?: string }>>(
-          `*[_type == "uiuxProject" && defined(slug.current)] | order(coalesce(rank, 999999) asc, _createdAt asc){
-            title,
-            slug,
-            description
-          }`
-        ),
-        client.fetch<Array<{ title: string; slug: { current: string }; description?: string }>>(
-          `*[_type == "artGallery" && defined(slug.current)] | order(_createdAt asc){
-            title,
-            slug,
-            description
-          }`
-        ),
-        client.fetch<Array<{ title: string; slug: { current: string }; genre?: string }>>(
-          `*[_type == "music" && defined(slug.current)] | order(_createdAt desc){
-            title,
-            slug,
-            genre
-          }`
-        ),
-        client.fetch<Array<{ title: string; slug: { current: string } }>>(
-          `*[_type == "pdfBook" && defined(slug.current)] | order(_createdAt desc){
-            title,
-            slug
-          }`
-        ),
-        client.fetch<{ pdfUrl?: string } | null>(
-          `*[_type == "siteSettings"][0]{
-            "pdfUrl": resumePdf.asset->url
-          }`
-        ),
-      ]);
-
-    uiuxProjects = (uiuxData || []).map((p) => ({
-      title: p.title,
-      slug: p.slug.current,
-      description: p.description,
-    }));
-
-    artGalleries = (galleryData || []).map((g) => ({
-      title: g.title,
-      slug: g.slug.current,
-      description: g.description,
-    }));
-
-    // If fallback room isn't in Sanity yet, present it nicely
-    if (!artGalleries.some((g) => g.slug === "untitled-room")) {
-      artGalleries.push({
-        title: "The Art Gallery Title",
-        slug: "untitled-room",
-        description: "Interactive virtual art exhibition room",
-      });
-    }
-
-    musicAlbums = (musicData || []).map((m) => ({
-      title: m.title,
-      slug: m.slug.current,
-      description: m.genre,
-    }));
-
-    pdfBooks = (bookData || []).map((b) => ({
-      title: b.title,
-      slug: b.slug.current,
-    }));
-
-    resumePdfUrl = settingsData?.pdfUrl ?? null;
+    const settingsData = await client.fetch<{ tech?: string; growth?: string } | null>(
+      `*[_type == "siteSettings"][0]{
+        "tech": resumePdf.asset->url,
+        "growth": growthResumePdf.asset->url
+      }`
+    );
+    resumes = { tech: settingsData?.tech ?? undefined, growth: settingsData?.growth ?? undefined };
   } catch (error) {
     console.error("Error loading sitemap details from Sanity:", error);
   }
@@ -103,58 +31,37 @@ export default async function SitemapPage() {
       title: "Core Pages",
       description: "Primary landing and informational pages",
       links: [
-        { label: "Home", href: "/", note: "Overview, highlights, experience, skills & problem solving" },
+        { label: "Home", href: "/", note: "Overview, experience, skills & problem solving" },
         { label: "About", href: "/about", note: "Background, timeline, ethos and story" },
         { label: "Contact", href: "/contact", note: "Direct message channels and social presence" },
-        {
-          label: "Resume",
-          href: resumePdfUrl || "/resume",
-          external: Boolean(resumePdfUrl),
-          note: "Curriculum Vitae and professional history",
-        },
+        ...(resumes.tech
+          ? [{ label: "Resume (Tech)", href: resumes.tech, external: true, note: "Engineering resume" }]
+          : []),
+        ...(resumes.growth
+          ? [{ label: "Resume (Growth)", href: resumes.growth, external: true, note: "Growth resume" }]
+          : []),
       ],
     },
     {
-      title: "Engineering & Products",
-      description: "Software engineering, backend architectures, and UX case studies",
+      title: "Engineering",
+      description: "Software engineering and products",
       links: [
-        { label: "Dev Projects Index", href: "/dev", note: "Full-stack apps, systems, and open source" },
-        { label: "UI/UX Index", href: "/uiux", note: "Product design case studies and user interfaces" },
-        ...uiuxProjects.map((proj) => ({
-          label: proj.title,
-          href: `/uiux/${proj.slug}`,
-          note: proj.description ? `${proj.description.slice(0, 70)}...` : "Interactive UI/UX project breakdown",
-        })),
+        { label: "Dev Index", href: "/dev", note: "Full-stack apps, systems, and open source" },
       ],
     },
     {
-      title: "Cinema & Audio",
-      description: "Filmmaking, music releases, and audiovisual experiments",
+      title: "Cinema",
+      description: "Filmmaking and commercials",
       links: [
         { label: "Films Index", href: "/film", note: "Short films, directing work & movie recommendations" },
-        ...musicAlbums.map((album) => ({
-          label: album.title,
-          href: `/art/music/${album.slug}`,
-          note: album.description ? `Music Album • ${album.description}` : "Original music album experience",
-        })),
+        { label: "Commercials", href: "/commercials", note: "Ads and spec commercials" },
       ],
     },
     {
-      title: "Art & Editorial",
-      description: "Virtual gallery rooms, photography, written books, and articles",
+      title: "Art",
+      description: "Photography and visual work",
       links: [
-        { label: "Photography & Art", href: "/art", note: "Curated photography feed & visual studies" },
-        { label: "Writing & Blogs", href: "/blogs", note: "Articles, technical writing, and essays" },
-        ...artGalleries.map((gallery) => ({
-          label: gallery.title,
-          href: `/art/gallery/${gallery.slug}`,
-          note: gallery.description || "Immersive 3D gallery exhibition",
-        })),
-        ...pdfBooks.map((book) => ({
-          label: book.title,
-          href: `/art/book/${book.slug}`,
-          note: "Interactive realistic flipbook reader",
-        })),
+        { label: "Photography & Art", href: "/art", note: "Photography feed, straight from Instagram" },
       ],
     },
   ];

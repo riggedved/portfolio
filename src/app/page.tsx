@@ -7,9 +7,13 @@ import { client } from "../sanity/lib/client";
 
 export const dynamic = "force-dynamic";
 
+// Highlights section is hidden for now. Set to true to bring it back — the
+// section, its Sanity content and the "Highlights" type in Studio are all kept.
+const SHOW_HIGHLIGHTS = false;
+
 export default async function Home() {
   const [highlights, experiences, skills, education, problemSolvingData] = await Promise.all([
-    client.fetch(`*[_type == "highlight"] | order(coalesce(rank, order, 999999) asc, _createdAt desc){
+    !SHOW_HIGHLIGHTS ? Promise.resolve([]) : client.fetch(`*[_type == "highlight"] | order(coalesce(rank, order, 999999) asc, _createdAt desc){
       _id,
       title,
       rank,
@@ -53,7 +57,7 @@ export default async function Home() {
   return (
     <>
       <HeroSection />
-      <HighlightsSection highlights={highlights} />
+      {SHOW_HIGHLIGHTS && <HighlightsSection highlights={highlights} />}
       <ExperienceSection experiences={experiences} />
       <SkillStackSection skillCategories={skills} problemSolving={problemSolving} />
       <EducationSection education={education} />

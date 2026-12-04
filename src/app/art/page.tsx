@@ -2,16 +2,10 @@ import { client } from "../../sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { BlurredStagger } from "@/components/ui/blurred-stagger-text";
+import { getInstagramPosts } from "@/lib/instagram";
+import ArtPhotoGrid from "@/components/ArtPhotoGrid";
 
 export const dynamic = "force-dynamic";
-
-type ArtPhoto = {
-  _id: string;
-  title?: string;
-  image: SanityImageSource;
-  instagramPostUrl?: string;
-  aspectRatio?: "portrait" | "square" | "circle" | "landscape" | "auto";
-};
 
 type SiteSettingsData = {
   instagram?: string;
@@ -24,15 +18,7 @@ export default async function ArtPage() {
     client.fetch<SiteSettingsData | null>(
       `*[_type == "siteSettings"][0]{ instagram, instagramHandle, instagramProfileImage }`
     ).catch(() => null),
-    client.fetch<ArtPhoto[]>(
-      `*[_type == "art"] | order(coalesce(order, 999999) asc, _createdAt desc){
-        _id,
-        title,
-        image,
-        instagramPostUrl,
-        aspectRatio
-      }`
-    ).catch(() => []),
+    getInstagramPosts(),
   ]);
 
   const rawHandle = settings?.instagramHandle?.trim() || "riggedved";
@@ -143,7 +129,7 @@ export default async function ArtPage() {
         }
       `}</style>
 
-      {/* Page Title & Subtitle matching dev, films, and blogs */}
+      {/* Page Title & Subtitle matching dev, films, and commercials */}
       <div className="project-page-header">
         <h1 className="project-page-title">
           <BlurredStagger text="art" animateOnce />
@@ -256,54 +242,7 @@ export default async function ArtPage() {
 
       {/* Photos Grid */}
       {photos.length > 0 ? (
-        <div className="art-photo-grid">
-          {photos.map((photo) => {
-            if (!photo.image) return null;
-            const imgUrl = urlFor(photo.image).width(1000).auto("format").quality(85).url();
-            const hasTitle = Boolean(photo.title && photo.title.trim());
-
-            const cardContent = (
-              <div className={`art-photo-card art-photo-card--${photo.aspectRatio || "portrait"}`}>
-                <div className="art-photo-img-wrap">
-                  <img
-                    src={imgUrl}
-                    alt={photo.title || "Photo"}
-                    loading="lazy"
-                    className="art-photo-img"
-                  />
-                  {photo.instagramPostUrl && (
-                    <div className="art-photo-hover-badge">
-                      <span>View on Instagram</span>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--capsule-bg)" strokeWidth="2.2">
-                        <line x1="7" y1="17" x2="17" y2="7"></line>
-                        <polyline points="7 7 17 7 17 17"></polyline>
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                {hasTitle && (
-                  <p className="art-photo-caption">{photo.title}</p>
-                )}
-              </div>
-            );
-
-            return photo.instagramPostUrl ? (
-              <a
-                key={photo._id}
-                href={photo.instagramPostUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="art-photo-link"
-              >
-                {cardContent}
-              </a>
-            ) : (
-              <div key={photo._id} className="art-photo-item">
-                {cardContent}
-              </div>
-            );
-          })}
-        </div>
+        <ArtPhotoGrid posts={photos} />
       ) : (
         <div className="art-empty-state">
           <div className="art-empty-icon">
@@ -324,7 +263,7 @@ export default async function ArtPage() {
           </div>
           <h3 className="art-empty-title">photos coming soon</h3>
           <p className="art-empty-desc">
-            You can upload photos in Sanity Studio at <a href="/studio">/studio</a> under <strong>Photos &amp; Art</strong>!
+            See them on <a href={instagramUrl} target="_blank" rel="noopener noreferrer">Instagram</a> in the meantime.
           </p>
         </div>
       )}

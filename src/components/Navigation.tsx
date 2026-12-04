@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { client } from "../sanity/lib/client";
+import ResumeChooser from "./ResumeChooser";
 
 interface Star {
     id: number;
@@ -17,20 +18,17 @@ interface Star {
 export default function Navigation() {
     const pathname = usePathname();
     const [stars, setStars] = useState<Star[]>([]);
-    const [resumeUrl, setResumeUrl] = useState("/resume");
-    const hideOnImmersiveArt =
-        pathname.startsWith("/art/music/") ||
-        pathname.startsWith("/art/gallery/") ||
-        pathname.startsWith("/art/book/");
+    const [resumes, setResumes] = useState<{ tech?: string; growth?: string }>({});
 
     useEffect(() => {
         const fetchResume = async () => {
             try {
                 const data = await client.fetch(`*[_type == "siteSettings"][0]{
-                    "pdfUrl": resumePdf.asset->url
+                    "tech": resumePdf.asset->url,
+                    "growth": growthResumePdf.asset->url
                 }`);
-                if (data?.pdfUrl) {
-                    setResumeUrl(data.pdfUrl);
+                if (data) {
+                    setResumes({ tech: data.tech || undefined, growth: data.growth || undefined });
                 }
             } catch (error) {
                 console.error("Error fetching resume URL from Sanity:", error);
@@ -55,10 +53,6 @@ export default function Navigation() {
             setStars((prev) => prev.filter(star => !newStars.find(s => s.id === star.id)));
         }, 4500);
     }, []);
-
-    if (hideOnImmersiveArt) {
-        return null;
-    }
 
     return (
         <>
@@ -87,7 +81,7 @@ export default function Navigation() {
                     <div className="nav-logo" onClick={triggerStars} style={{ cursor: "pointer" }}>
                         <Image src="/logo.avif" alt="Logo" width={28} height={28} style={{ objectFit: 'contain' }} />
                     </div>
-                    <a href={resumeUrl} target={resumeUrl !== "/resume" ? "_blank" : undefined} rel={resumeUrl !== "/resume" ? "noopener noreferrer" : undefined} className={`nav-link ${pathname === "/resume" ? "active" : ""}`}>resume</a>
+                    <ResumeChooser techUrl={resumes.tech} growthUrl={resumes.growth} className="nav-link" />
                     <a href="/contact" className={`nav-link ${pathname === "/contact" ? "active" : ""}`}>contact</a>
                 </nav>
             </header>

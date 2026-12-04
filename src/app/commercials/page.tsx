@@ -1,16 +1,22 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { TweetSkeleton } from "react-tweet";
 import { client } from "@/sanity/lib/client";
-import { urlFor } from "@/sanity/lib/image";
-import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
 import { BlurredStagger } from "@/components/ui/blurred-stagger-text";
-import CommercialsGrid, { type Commercial } from "@/components/CommercialsGrid";
-import { getXThumbnail } from "@/lib/xPost";
+import CommercialsGrid, { type CommercialItem } from "@/components/CommercialsGrid";
+import XPost from "@/components/XPost";
 
 export const dynamic = "force-dynamic";
+
+// X's video server refuses requests that carry another site's address as the
+// referrer (it answers 403), so the videos only play if this page sends none.
+export const metadata: Metadata = {
+  referrer: "no-referrer",
+};
 
 type CommercialDoc = {
   _id: string;
   title: string;
-  thumbnail?: SanityImageSource;
   xPostUrl?: string;
 };
 
@@ -20,26 +26,29 @@ export default async function CommercialsPage() {
       `*[_type == "commercial"] | order(coalesce(order, 999999) asc, _createdAt desc){
         _id,
         title,
-        thumbnail,
         xPostUrl
       }`
     )
     .catch(() => []);
 
-  // Thumbnail: the one uploaded in Sanity if there is one, otherwise the
-  // video cover pulled from the X post itself.
-  const commercials: Commercial[] = await Promise.all(
-    docs
-      .filter((d) => d.xPostUrl)
-      .map(async (d) => ({
-        id: d._id,
-        title: d.title,
-        thumbnailUrl: d.thumbnail
-          ? urlFor(d.thumbnail).width(1200).auto("format").quality(85).url()
-          : (await getXThumbnail(d.xPostUrl!)) ?? undefined,
-        xPostUrl: d.xPostUrl!,
-      }))
-  );
+  // Each post is rendered on the server and streams in behind a skeleton,
+  // so the page (and any already-cached posts) show straight away.
+  const commercials: CommercialItem[] = docs
+    .filter((d) => d.xPostUrl)
+    .map((d) => ({
+      id: d._id,
+      content: (
+        <Suspense
+          fallback={
+            <div data-theme="dark" className="x-post">
+              <TweetSkeleton />
+            </div>
+          }
+        >
+          <XPost url={d.xPostUrl!} />
+        </Suspense>
+      ),
+    }));
 
   return (
     <div className="project-page-container">
@@ -51,7 +60,7 @@ export default async function CommercialsPage() {
       </div>
 
       {commercials.length > 0 ? (
-        <CommercialsGrid commercials={commercials} />
+        <CommercialsGrid items={commercials} />
       ) : (
         <div style={{ marginTop: "80px", textAlign: "center", marginBottom: "80px" }}>
           <h2

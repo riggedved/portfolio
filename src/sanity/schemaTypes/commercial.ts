@@ -16,18 +16,11 @@ export const commercialType = defineType({
             name: 'xPostUrl',
             title: 'X Post URL',
             type: 'url',
-            description: 'Link to the post on X, e.g. https://x.com/yourname/status/1234567890. The video plays in X’s player.',
+            description: 'Link to the post on X, e.g. https://x.com/yourname/status/1234567890. The post (with its video) is shown on the site.',
             validation: (rule) =>
                 rule.required().custom((url) =>
                     !url || /\/status\/\d+/.test(url) ? true : 'Paste the link to a specific post (it contains /status/…)'
                 ),
-        }),
-        defineField({
-            name: 'thumbnail',
-            title: 'Thumbnail (optional)',
-            type: 'image',
-            description: 'Leave empty to use the video cover from the X post automatically. Upload one only to override it.',
-            options: { hotspot: true },
         }),
         defineField({
             name: 'order',
@@ -37,6 +30,6 @@ export const commercialType = defineType({
         }),
     ],
     preview: {
-        select: { title: 'title', media: 'thumbnail' },
+        select: { title: 'title', subtitle: 'xPostUrl' },
     },
 });

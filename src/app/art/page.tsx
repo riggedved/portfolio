@@ -206,17 +206,25 @@ export default async function ArtPage() {
           >
             <svg
               className="art-profile-handle-insta-icon"
-              width="16"
-              height="16"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#ffffff"
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ color: "#ffffff", stroke: "#ffffff", flexShrink: 0, display: "block" }}
               aria-hidden="true"
             >
+              {/* Instagram's brand gradient, used when the pill is hovered */}
+              <defs>
+                <linearGradient id="insta-gradient" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#feda75" />
+                  <stop offset="25%" stopColor="#fa7e1e" />
+                  <stop offset="50%" stopColor="#d62976" />
+                  <stop offset="75%" stopColor="#962fbf" />
+                  <stop offset="100%" stopColor="#4f5bd5" />
+                </linearGradient>
+              </defs>
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
               <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
               <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>

@@ -1268,10 +1268,17 @@ nav {
 }
 
 .art-profile-handle-insta-icon {
-  color: #ffffff;
-  stroke: #ffffff;
+  display: block;
   flex-shrink: 0;
-  transition: opacity 0.2s ease;
+  stroke: #ffffff;
+  /* Lowercase text sits low in its line, so nudge the icon down to line up
+     with the letters rather than the line box. */
+  transform: translateY(1px);
+}
+
+/* Hovering the pill turns the icon into Instagram's gradient */
+.art-profile-handle-link:hover .art-profile-handle-insta-icon {
+  stroke: url(#insta-gradient);
 }
 
 .art-profile-handle-arrow {
@@ -1459,20 +1466,7 @@ nav {
   }
 }
 
-/* Art page: reels open Instagram's player in a popup */
-.art-reel-button {
-  all: unset;
-  display: block;
-  width: 100%;
-  cursor: pointer;
-  break-inside: avoid;
-  margin-bottom: 20px;
-}
-.art-reel-button:focus-visible {
-  outline: 2px solid var(--capsule-bg);
-  outline-offset: 3px;
-  border-radius: 12px;
-}
+/* Popup backdrop (used by the resume chooser); reel play icon on the Art grid */
 .art-reel-play-icon {
   position: absolute;
   top: 10px;
@@ -1498,33 +1492,6 @@ nav {
   justify-content: center;
   padding: 16px;
 }
-.art-reel-frame {
-  width: min(400px, 92vw);
-  height: min(720px, 86vh);
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-}
-.art-reel-frame iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-.art-reel-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.06);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
 
 /* Commercials page: X posts embedded inline. Column count (1-3) is set by
    CommercialsGrid from the number of posts; the block stays centered. */
@@ -1546,39 +1513,6 @@ nav {
 }
 .commercial-item {
   width: 100%;
-}
-.commercial-embed .twitter-tweet {
-  margin: 0 auto !important;
-}
-.commercial-placeholder {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #151515;
-  text-decoration: none;
-}
-.commercial-placeholder img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  opacity: 0.55;
-}
-.commercial-placeholder-label {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  color: #fff;
-  font-size: 0.85rem;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  white-space: nowrap;
 }
 
 /* Resume chooser: "resume" in the top nav asks tech or growth */
@@ -1855,4 +1789,43 @@ nav {
     opacity: 0;
     transform: translateX(24px);
   }
+}
+
+/* Commercials: X posts rendered on the server by react-tweet, themed to match
+   the site (react-tweet reads these --tweet-* variables). */
+.x-post .react-tweet-theme {
+  --tweet-container-margin: 0;
+  --tweet-font-family: inherit;
+  --tweet-bg-color: #151515;
+  --tweet-bg-color-hover: #1b1b1b;
+  --tweet-border: 1px solid rgba(255, 255, 255, 0.1);
+  --tweet-font-color: #f5f5f5;
+  --tweet-font-color-secondary: rgba(255, 255, 255, 0.55);
+  --tweet-color-blue-secondary: var(--capsule-bg);
+  --tweet-color-blue-secondary-hover: rgba(241, 106, 75, 0.12);
+  --tweet-body-font-size: 1rem;
+  --tweet-body-line-height: 1.45rem;
+  --tweet-header-font-size: 0.9rem;
+  --tweet-info-font-size: 0.85rem;
+  --tweet-actions-font-size: 0.85rem;
+  --tweet-quoted-body-font-size: 0.9rem;
+  border-radius: 14px;
+}
+.x-post article {
+  border-radius: 14px;
+}
+.commercial-fallback {
+  display: block;
+  padding: 40px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #151515;
+  color: var(--capsule-bg);
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The post's text opens the post on X (see XPostClickArea) */
+.x-post p[class*="tweet-body"] {
+  cursor: pointer;
 }
